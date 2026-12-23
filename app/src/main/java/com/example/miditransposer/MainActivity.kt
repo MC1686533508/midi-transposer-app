@@ -209,8 +209,9 @@ class MainActivity : Activity() {
 
         statusText.text = "发现 ${devices.size} 个 MIDI 设备"
         devices.forEach { info ->
+            val devName = info.properties.getString(MidiDeviceInfo.PROPERTY_NAME) ?: "MIDI设备"
             val btn = Button(this).apply {
-                text = "连接：${info.name ?: "MIDI设备"}"
+                text = "连接：$devName"
                 setOnClickListener { openDevice(info) }
             }
             deviceContainer.addView(btn)
@@ -224,9 +225,10 @@ class MainActivity : Activity() {
                 return@openDevice
             }
 
+            val devName = info.properties.getString(MidiDeviceInfo.PROPERTY_NAME) ?: "MIDI"
             val inputPort = device.openInputPort(0)
             val outputPort = device.openOutputPort(0)
-            val kb = OpenKeyboard(info.name ?: "MIDI", device, inputPort, outputPort)
+            val kb = OpenKeyboard(devName, device, inputPort, outputPort)
             keyboards.add(kb)
 
             outputPort?.connect(object : MidiReceiver() {
@@ -240,7 +242,7 @@ class MainActivity : Activity() {
             })
 
             runOnUiThread {
-                statusText.text = "已连接：${info.name}，当前移调 $currentTranspose 半音"
+                statusText.text = "已连接：$devName，当前移调 $currentTranspose 半音"
                 applyTransposeToAll()
             }
         }, Handler(Looper.getMainLooper()))
